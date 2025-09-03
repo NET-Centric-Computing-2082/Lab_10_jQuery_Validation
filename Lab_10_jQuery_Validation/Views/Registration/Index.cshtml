@@ -1,0 +1,94 @@
+﻿@model Lab_10_jQuery_Validation.Models.UserModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<h2>Registration Form</h2>
+
+<form id="registrationForm" asp-action="Index" method="post">
+    <div>
+        <label>Username</label>
+        <input asp-for="Username" />
+        <span id="usernameError" class="text-danger"></span>
+    </div>
+
+    <div>
+        <label>Email</label>
+        <input asp-for="Email" type="text" />
+        <span id="emailError" class="text-danger"></span>
+    </div>
+
+    <div>
+        <label>Password</label>
+        <input asp-for="Password" type="password" />
+        <span id="passwordError" class="text-danger"></span>
+    </div>
+
+    <div>
+        <label>Confirm Password</label>
+        <input asp-for="ConfirmPassword" type="password" />
+        <span id="confirmPasswordError" class="text-danger"></span>
+    </div>
+
+    <button type="submit">Register</button>
+    
+</form>
+
+@if (ViewBag.Message != null)
+{
+    <br /><br />
+    <p class="text-success">@ViewBag.Message</p>
+    <h2 class=" text-success">Welcome, @Model.Username</h2>
+}
+
+
+<!-- jQuery CDN -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js">
+</script>
+<script>
+    $(document).ready(function () {
+        $("#registrationForm").submit(function (e) {
+            console.log("hi")
+            e.preventDefault(); // prevent form submission for validation
+            let isValid = true;
+
+            // clear errors
+            $(".text-danger").text("");
+
+            // username validation
+            let username = $("input[name='Username']").val().trim();
+            if (username === "") {
+                $("#usernameError").text("Username is required.");
+                isValid = false;
+            }
+
+            // email validation
+            let email = $("input[name='Email']").val().trim();
+            let emailPattern = /^[a-zA-Z0-9._%+-]+@@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            if (!emailPattern.test(email)) {
+                $("#emailError").text("Enter a valid email.");
+                isValid = false;
+            }
+
+            // password validation
+            let password = $("input[name='Password']").val();
+            if (password.length < 6) {
+                $("#passwordError").text("Password must be at least 6 characters.");
+                isValid = false;
+            }
+
+            // confirm password validation
+            let confirmPassword = $("input[name='ConfirmPassword']").val();
+            if (confirmPassword !== password) {
+                $("#confirmPasswordError").text("Passwords do not match.");
+                isValid = false;
+            }
+
+            if (isValid) {
+                alert("Registration Successful!"); // success message
+                
+                this.submit(); // submit form to server
+            }
+        });
+    });
+</script>
